@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="ka">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ასოების თამაში: ა, ი, თ, ს, ხ, ო</title>
+  <style>
+    * { box-sizing: border-box; font-family: 'Segoe UI', Arial, sans-serif; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background: #e8eef5;
+      padding: 16px;
+    }
+    .card {
+      background: #fdf8ee;
+      width: 100%;
+      max-width: 720px;
+      border-radius: 28px;
+      padding: 28px;
+      box-shadow: 0 12px 30px rgba(30, 50, 80, 0.12);
+      color: #1f3347;
+    }
+    .header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    .title {
+      font-size: 24px;
+      font-weight: 800;
+      margin: 0;
+    }
+    .stats {
+      display: flex;
+      gap: 16px;
+      font-size: 16px;
+      font-weight: 700;
+      background: #eef3f8;
+      padding: 8px 16px;
+      border-radius: 16px;
+    }
+    .modes {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 22px;
+    }
+    .mode-btn {
+      border: 2px solid #cbd7e6;
+      background: #ffffff;
+      color: #1f3347;
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+    .mode-btn.active {
+      background: #dcebff;
+      border-color: #2f75c8;
+      color: #144a8c;
+    }
+    .task-box {
+      background: #f5efe2;
+      border: 2px solid #e1d6c1;
+      border-radius: 22px;
+      padding: 26px 18px;
+      text-align: center;
+      margin-bottom: 22px;
+    }
+    .prompt {
+      font-size: 22px;
+      font-weight: 700;
+      margin: 0 0 18px;
+    }
+    .word-row {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .letter-tile {
+      width: 62px;
+      height: 70px;
+      border-radius: 14px;
+      border: 3px solid #7d8ea3;
+      background: #ffffff;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-size: 38px;
+      font-weight: 800;
+      color: #1f3347;
+    }
+    .letter-tile.blank {
+      border-style: dashed;
+      border-color: #2f75c8;
+      background: #eef5ff;
+      color: #2f75c8;
+    }
+    .letter-tile.filled {
+      border-style: solid;
+      border-color: #2c9d5b;
+      background: #e3f7ea;
+      color: #1d6f40;
+    }
+    .options {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+    .opt-btn {
+      height: 76px;
+      border-radius: 18px;
+      border: 2px solid #c9d8e8;
+      background: #e6f0f8;
+      font-size: 36px;
+      font-weight: 800;
+      color: #183450;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+    .opt-btn:hover:not(:disabled) {
+      background: #d2e5f7;
+      transform: translateY(-2px);
+    }
+    .opt-btn.correct {
+      background: #d2f4de;
+      border-color: #2c9d5b;
+      color: #175c34;
+    }
+    .opt-btn.wrong {
+      background: #fadcdc;
+      border-color: #d64545;
+      color: #8c1f1f;
+    }
+    .footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+    .feedback {
+      font-size: 20px;
+      font-weight: 700;
+    }
+    .next-btn {
+      border: none;
+      background: #2f75c8;
+      color: #ffffff;
+      padding: 12px 26px;
+      border-radius: 16px;
+      font-size: 18px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .next-btn:disabled {
+      background: #a8b7c7;
+      cursor: not-allowed;
+    }
+    .end-box {
+      text-align: center;
+      padding: 20px 10px;
+    }
+    .end-box h2 { font-size: 28px; margin-bottom: 10px; }
+    .end-box p { font-size: 20px; margin-bottom: 22px; }
+    @media (max-width: 520px) {
+      .letter-tile { width: 48px; height: 56px; font-size: 28px; }
+      .opt-btn { height: 64px; font-size: 28px; }
+      .prompt { font-size: 19px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="header">
+      <h1 class="title">🔤 ასოების თამაში</h1>
+      <div class="stats">
+        <span>⭐ ქულა: <span id="score">0</span></span>
+        <span>მაგალითი: <span id="counter">1</span>/10</span>
+      </div>
+    </div>
+
+    <div class="modes">
+      <button class="mode-btn active" onclick="setMode('missing', this)">გამოტოვებული ასო</button>
+      <button class="mode-btn" onclick="setMode('first', this)">პირველი ასო</button>
+      <button class="mode-btn" onclick="setMode('mixed', this)">შერეული</button>
+    </div>
+
+    <div id="game-area">
+      <div class="task-box">
+        <p class="prompt" id="prompt">ჩასვი გამოტოვებული ასო:</p>
+        <div class="word-row" id="word-row"></div>
+      </div>
+
+      <div class="options" id="options"></div>
+
+      <div class="footer">
+        <div class="feedback" id="feedback">აირჩიე სწორი ასო</div>
+        <button class="next-btn" id="next-btn" onclick="nextQuestion()" disabled>შემდეგი</button>
+      </div>
+    </div>
+
+    <div id="end-area" class="end-box" style="display: none;">
+      <h2>ყოჩაღ! 🎉</h2>
+      <p>შენი შედეგია: <strong id="final-score">0</strong> / 10</p>
+      <button class="next-btn" onclick="restartGame()">თავიდან დაწყება</button>
+    </div>
+  </div>
+
+  <script>
+    const LETTERS = ['ა', 'ი', 'თ', 'ს', 'ხ', 'ო'];
+    const WORDS = [
+      'ია', 'აი', 'თხა', 'ათი', 'ასი', 'თითი', 'თათი', 'თასი',
+      'თოხი', 'ოთხი', 'ოთახი', 'საათი', 'აისი', 'ათასი', 'ხის', 'თხის'
+    ];
+    const TOTAL = 10;
+
+    let mode = 'missing';
+    let score = 0;
+    let current = 1;
+    let correctAnswer = '';
+    let currentWord = '';
+    let missingIndex = 0;
+    let answered = false;
+
+    function setMode(newMode, btn) {
+      mode = newMode;
+      document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      restartGame();
+    }
+
+    function restartGame() {
+      score = 0;
+      current = 1;
+      document.getElementById('score').textContent = score;
+      document.getElementById('counter').textContent = current;
+      document.getElementById('game-area').style.display = 'block';
+      document.getElementById('end-area').style.display = 'none';
+      loadQuestion();
+    }
+
+    function loadQuestion() {
+      answered = false;
+      document.getElementById('next-btn').disabled = true;
+      document.getElementById('feedback').textContent = 'აირჩიე სწორი ასო';
+      document.getElementById('feedback').style.color = '#1f3347';
+
+      currentWord = WORDS[Math.floor(Math.random() * WORDS.length)];
+      const chars = Array.from(currentWord);
+
+      let taskType = mode;
+      if (mode === 'mixed') {
+        taskType = Math.random() < 0.5 ? 'missing' : 'first';
+      }
+
+      if (taskType === 'first') {
+        missingIndex = 0;
+        document.getElementById('prompt').textContent = 'რომელ ასოზე იწყება ეს სიტყვა?';
+      } else {
+        missingIndex = Math.floor(Math.random() * chars.length);
+        document.getElementById('prompt').textContent = 'ჩასვი გამოტოვებული ასო:';
+      }
+
+      correctAnswer = chars[missingIndex];
+
+      const wordRow = document.getElementById('word-row');
+      wordRow.innerHTML = '';
+      chars.forEach((ch, idx) => {
+        const tile = document.createElement('div');
+        tile.className = 'letter-tile' + (idx === missingIndex ? ' blank' : '');
+        tile.id = 'tile-' + idx;
+        tile.textContent = idx === missingIndex ? '?' : ch;
+        wordRow.appendChild(tile);
+      });
+
+      const opts = [correctAnswer];
+      while (opts.length < 4) {
+        const randL = LETTERS[Math.floor(Math.random() * LETTERS.length)];
+        if (!opts.includes(randL)) opts.push(randL);
+      }
+      opts.sort(() => Math.random() - 0.5);
+
+      const optionsDiv = document.getElementById('options');
+      optionsDiv.innerHTML = '';
+      opts.forEach(letter => {
+        const btn = document.createElement('button');
+        btn.className = 'opt-btn';
+        btn.textContent = letter;
+        btn.onclick = () => checkAnswer(letter, btn);
+        optionsDiv.appendChild(btn);
+      });
+    }
+
+    function checkAnswer(chosen, btn) {
+      if (answered) return;
+      answered = true;
+
+      const allBtns = document.querySelectorAll('.opt-btn');
+      allBtns.forEach(b => b.disabled = true);
+
+      const blankTile = document.getElementById('tile-' + missingIndex);
+      blankTile.textContent = correctAnswer;
+      blankTile.classList.remove('blank');
+      blankTile.classList.add('filled');
+
+      const fb = document.getElementById('feedback');
+      if (chosen === correctAnswer) {
+        score++;
+        document.getElementById('score').textContent = score;
+        btn.classList.add('correct');
+        fb.textContent = 'სწორია! ყოჩაღ! 🌟';
+        fb.style.color = '#175c34';
+      } else {
+        btn.classList.add('wrong');
+        allBtns.forEach(b => {
+          if (b.textContent === correctAnswer) b.classList.add('correct');
+        });
+        fb.textContent = 'სწორი ასოა: ' + correctAnswer;
+        fb.style.color = '#8c1f1f';
+      }
+
+      document.getElementById('next-btn').disabled = false;
+    }
+
+    function nextQuestion() {
+      if (current >= TOTAL) {
+        document.getElementById('game-area').style.display = 'none';
+        document.getElementById('end-area').style.display = 'block';
+        document.getElementById('final-score').textContent = score;
+        return;
+      }
+      current++;
+      document.getElementById('counter').textContent = current;
+      loadQuestion();
+    }
+
+    loadQuestion();
+  </script>
+</body>
+</html>
