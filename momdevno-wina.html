@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="ka">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>მომდევნო და წინა რიცხვი — I კლასი</title>
+  <style>
+    :root {
+      --bg: #eef7f4;
+      --card: #ffffff;
+      --ink: #1f2937;
+      --muted: #6b7280;
+      --primary: #2563eb;
+      --good: #16a34a;
+      --good-bg: #dcfce7;
+      --bad: #dc2626;
+      --bad-bg: #fee2e2;
+      --accent: #f59e0b;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: linear-gradient(180deg, #e6f4f1 0%, #f8fafc 100%);
+      color: var(--ink);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .app {
+      width: 100%;
+      max-width: 760px;
+      background: var(--card);
+      border-radius: 24px;
+      box-shadow: 0 14px 36px rgba(15, 23, 42, 0.08);
+      padding: 28px;
+    }
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 20px;
+    }
+    h1 {
+      margin: 0;
+      font-size: 1.5rem;
+    }
+    .stats {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      font-weight: 700;
+    }
+    .pill {
+      background: #f1f5f9;
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 0.95rem;
+    }
+    .modes {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 22px;
+    }
+    .mode-btn {
+      border: 2px solid #cbd5e1;
+      background: #fff;
+      color: var(--ink);
+      padding: 10px 16px;
+      border-radius: 14px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+    .mode-btn.active {
+      border-color: var(--primary);
+      background: #eff6ff;
+      color: var(--primary);
+    }
+    .board {
+      background: #f8fafc;
+      border: 2px solid #e2e8f0;
+      border-radius: 20px;
+      padding: 28px 20px;
+      text-align: center;
+      margin-bottom: 22px;
+    }
+    .prompt {
+      font-size: 1.35rem;
+      font-weight: 700;
+      margin-bottom: 20px;
+    }
+    .equation {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+    .num-box {
+      width: 112px;
+      height: 112px;
+      border-radius: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 3rem;
+      font-weight: 800;
+      background: #fff;
+      border: 3px solid #94a3b8;
+    }
+    .num-box.target {
+      border-style: dashed;
+      border-color: var(--primary);
+      color: var(--primary);
+      background: #eff6ff;
+    }
+    .arrow {
+      font-size: 2.2rem;
+      color: var(--muted);
+      font-weight: 700;
+    }
+    .choices {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    .choice-btn {
+      height: 76px;
+      border: none;
+      border-radius: 18px;
+      background: #e0f2fe;
+      color: #0c4a6e;
+      font-size: 2rem;
+      font-weight: 800;
+      cursor: pointer;
+      transition: transform 0.1s, background 0.15s;
+    }
+    .choice-btn:hover { transform: translateY(-2px); background: #bae6fd; }
+    .choice-btn.good { background: var(--good-bg); color: var(--good); outline: 3px solid var(--good); }
+    .choice-btn.bad { background: var(--bad-bg); color: var(--bad); outline: 3px solid var(--bad); }
+    .feedback {
+      min-height: 44px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .msg {
+      font-size: 1.15rem;
+      font-weight: 700;
+    }
+    .msg.good { color: var(--good); }
+    .msg.bad { color: var(--bad); }
+    .next-btn {
+      border: none;
+      border-radius: 14px;
+      background: var(--primary);
+      color: #fff;
+      padding: 12px 22px;
+      font-size: 1.05rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .next-btn:disabled { opacity: 0.45; cursor: default; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <h1>🧮 მომდევნო და წინა რიცხვი</h1>
+      <div class="stats">
+        <div class="pill">⭐ ქულა: <span id="score">0</span></div>
+        <div class="pill">მაგალითი: <span id="round">1</span>/10</div>
+      </div>
+    </header>
+
+    <div class="modes">
+      <button class="mode-btn active" data-mode="next">მომდევნო (+1)</button>
+      <button class="mode-btn" data-mode="prev">წინა (-1)</button>
+      <button class="mode-btn" data-mode="mix">შერეული</button>
+    </div>
+
+    <div class="board">
+      <div class="prompt" id="prompt">რა არის რიცხვის მომდევნო?</div>
+      <div class="equation">
+        <div class="num-box" id="given">4</div>
+        <div class="arrow" id="arrow">→</div>
+        <div class="num-box target" id="answerBox">?</div>
+      </div>
+    </div>
+
+    <div class="choices" id="choices"></div>
+
+    <div class="feedback">
+      <div class="msg" id="msg">აირჩიე სწორი რიცხვი</div>
+      <button class="next-btn" id="nextBtn" disabled>შემდეგი</button>
+    </div>
+  </div>
+
+  <script>
+    const MAX_N = 10;
+    const TOTAL_ROUNDS = 10;
+    let mode = "next";
+    let score = 0;
+    let round = 1;
+    let current = null;
+    let locked = false;
+
+    const scoreEl = document.getElementById("score");
+    const roundEl = document.getElementById("round");
+    const promptEl = document.getElementById("prompt");
+    const givenEl = document.getElementById("given");
+    const arrowEl = document.getElementById("arrow");
+    const answerBoxEl = document.getElementById("answerBox");
+    const choicesEl = document.getElementById("choices");
+    const msgEl = document.getElementById("msg");
+    const nextBtn = document.getElementById("nextBtn");
+
+    function playTone(ok) {
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.type = "triangle";
+        osc.frequency.value = ok ? 660 : 220;
+        gain.gain.setValueAtTime(0.12, ctx.currentTime);
+        osc.stop(ctx.currentTime + (ok ? 0.18 : 0.25));
+      } catch (_) {}
+    }
+
+    function randInt(min, max) {
+      return Math.floor(Math.random() * (max - min + 1)) + min;
+    }
+
+    function makeQuestion() {
+      locked = false;
+      nextBtn.disabled = true;
+      answerBoxEl.textContent = "?";
+      msgEl.textContent = "აირჩიე სწორი რიცხვი";
+      msgEl.className = "msg";
+      roundEl.textContent = Math.min(round, TOTAL_ROUNDS);
+
+      const kind = mode === "mix" ? (Math.random() < 0.5 ? "next" : "prev") : mode;
+      let given, answer;
+
+      if (kind === "next") {
+        given = randInt(0, MAX_N - 1);
+        answer = given + 1;
+        promptEl.textContent = `რა არის ${given}-ის მომდევნო რიცხვი?`;
+        arrowEl.textContent = "→ (+1)";
+      } else {
+        given = randInt(1, MAX_N);
+        answer = given - 1;
+        promptEl.textContent = `რა არის ${given}-ის წინა რიცხვი?`;
+        arrowEl.textContent = "← (-1)";
+      }
+
+      current = { given, answer, kind };
+      givenEl.textContent = given;
+
+      const options = new Set([answer]);
+      while (options.size < 4) {
+        options.add(randInt(0, MAX_N));
+      }
+      const list = Array.from(options).sort((a, b) => a - b);
+
+      choicesEl.innerHTML = "";
+      list.forEach((val) => {
+        const btn = document.createElement("button");
+        btn.className = "choice-btn";
+        btn.textContent = val;
+        btn.addEventListener("click", () => checkAnswer(val, btn));
+        choicesEl.appendChild(btn);
+      });
+    }
+
+    function checkAnswer(val, btn) {
+      if (locked) return;
+      locked = true;
+      answerBoxEl.textContent = current.answer;
+
+      const allBtns = Array.from(choicesEl.children);
+      allBtns.forEach((b) => {
+        if (Number(b.textContent) === current.answer) b.classList.add("good");
+      });
+
+      if (val === current.answer) {
+        score++;
+        scoreEl.textContent = score;
+        btn.classList.add("good");
+        msgEl.textContent = "ყოჩაღ! სწორია 🎉";
+        msgEl.className = "msg good";
+        playTone(true);
+      } else {
+        btn.classList.add("bad");
+        msgEl.textContent = `სწორი პასუხია ${current.answer}`;
+        msgEl.className = "msg bad";
+        playTone(false);
+      }
+
+      nextBtn.textContent = round >= TOTAL_ROUNDS ? "თავიდან დაწყება" : "შემდეგი";
+      nextBtn.disabled = false;
+    }
+
+    document.querySelectorAll(".mode-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".mode-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        mode = btn.dataset.mode;
+        score = 0;
+        round = 1;
+        scoreEl.textContent = 0;
+        makeQuestion();
+      });
+    });
+
+    nextBtn.addEventListener("click", () => {
+      if (round >= TOTAL_ROUNDS) {
+        score = 0;
+        round = 1;
+        scoreEl.textContent = 0;
+      } else {
+        round++;
+      }
+      makeQuestion();
+    });
+
+    makeQuestion();
+  </script>
+</body>
+</html>
